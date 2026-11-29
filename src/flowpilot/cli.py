@@ -314,7 +314,11 @@ def doctor(ctx: click.Context, as_json: bool) -> None:
     if as_json:
         click.echo(json.dumps(report, indent=2))
     else:
-        badge = click.style("OK", fg="green", bold=True) if report["ok"] else click.style("FAIL", fg="red", bold=True)
+        badge = (
+            click.style("OK", fg="green", bold=True)
+            if report["ok"]
+            else click.style("FAIL", fg="red", bold=True)
+        )
         click.echo(f"flowpilot doctor [{badge}]  {report['project_dir']}")
         click.echo(f"  workflows checked : {report['workflows_checked']}")
         click.echo(f"  env present       : {', '.join(report['env_present']) or 'none'}")

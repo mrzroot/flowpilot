@@ -48,7 +48,9 @@ def run_doctor(project_dir: str | Path | None = None) -> dict[str, Any]:
         warnings.append(f"{CONFIG_FILENAME} not found; using built-in defaults")
 
     host = str(os.environ.get("FLOWPILOT_HOST") or cfg.get("host") or "127.0.0.1")
-    allow_shell = str(os.environ.get("FLOWPILOT_ALLOW_SHELL") or cfg.get("allow_shell") or "").lower() in {"1", "true", "yes", "on"}
+    allow_shell = str(
+        os.environ.get("FLOWPILOT_ALLOW_SHELL") or cfg.get("allow_shell") or ""
+    ).lower() in {"1", "true", "yes", "on"}
     api_token = os.environ.get("FLOWPILOT_API_TOKEN") or cfg.get("api_token")
     if allow_shell:
         warnings.append("allow_shell is enabled; ensure workflows and host are trusted")

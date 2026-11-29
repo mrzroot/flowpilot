@@ -9,13 +9,19 @@ import pytest
 
 _DOCTOR_PATH = Path(__file__).resolve().parents[1] / "src" / "flowpilot" / "doctor.py"
 _SPEC = importlib.util.spec_from_file_location("flowpilot_doctor_standalone", _DOCTOR_PATH)
-assert _SPEC and _SPEC.loader
+assert _SPEC
+assert _SPEC.loader
 _MOD = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MOD)
 run_doctor = _MOD.run_doctor
 
 
-def _make_proj(tmp_path: Path, workflow_yaml: str = "steps:\n  - id: ping\n    type: log\n    with: {message: ok}\n", config_yaml: str = "workflows_dir: workflows\nhost: 127.0.0.1\n", env_text: str = "") -> Path:
+def _make_proj(
+    tmp_path: Path,
+    workflow_yaml: str = "steps:\n  - id: ping\n    type: log\n    with: {message: ok}\n",
+    config_yaml: str = "workflows_dir: workflows\nhost: 127.0.0.1\n",
+    env_text: str = "",
+) -> Path:
     (tmp_path / "workflows").mkdir(exist_ok=True)
     (tmp_path / "flowpilot.yaml").write_text(config_yaml, encoding="utf-8")
     (tmp_path / "workflows" / "sample.yaml").write_text(workflow_yaml, encoding="utf-8")
@@ -27,7 +33,10 @@ def _make_proj(tmp_path: Path, workflow_yaml: str = "steps:\n  - id: ping\n    t
 def test_doctor_valid_project_and_env(tmp_path: Path) -> None:
     proj = _make_proj(
         tmp_path,
-        workflow_yaml="steps:\n  - id: notify\n    type: telegram\n    with:\n      text: '{{ env.TELEGRAM_BOT_TOKEN }}'\n",
+        workflow_yaml=(
+            "steps:\n  - id: notify\n    type: telegram\n"
+            "    with:\n      text: '{{ env.TELEGRAM_BOT_TOKEN }}'\n"
+        ),
         env_text="TELEGRAM_BOT_TOKEN=123:abc\n",
     )
     report = run_doctor(proj)
@@ -58,7 +67,9 @@ def test_doctor_flags_missing_env_broken_yaml_and_security(tmp_path: Path, monke
     assert any("broken.yml" in e for e in report["errors"])
 
 
-@pytest.mark.skipif(importlib.util.find_spec("jmespath") is None, reason="full flowpilot runtime deps not installed")
+@pytest.mark.skipif(
+    importlib.util.find_spec("jmespath") is None, reason="full flowpilot runtime deps not installed"
+)
 def test_doctor_cli_json_and_exit_code(tmp_path: Path) -> None:
     from click.testing import CliRunner
 
