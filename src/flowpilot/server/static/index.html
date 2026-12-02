@@ -6,6 +6,7 @@
   <meta name="color-scheme" content="light dark" />
   <title>flowpilot</title>
   <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <script src="/static/theme.js"></script>
   <link rel="stylesheet" href="/static/app.css" />
 </head>
 <body>
@@ -15,7 +16,7 @@
         <img src="/static/favicon.svg" alt="" width="30" height="30" />
         <span>flowpilot</span>
       </a>
-      <nav class="nav">
+      <nav class="nav" aria-label="Dashboard">
         <a href="#/" data-route="overview"><span data-icon="grid"></span>Overview</a>
         <a href="#/workflows" data-route="workflows"><span data-icon="layers"></span>Workflows</a>
         <a href="#/runs" data-route="runs"><span data-icon="activity"></span>Runs</a>
@@ -26,6 +27,11 @@
         <a class="muted small" href="/api/docs" target="_blank" rel="noopener">REST API docs ↗</a>
         <div class="muted small" id="version"></div>
       </div>
+      <select id="theme" aria-label="Theme" hidden>
+        <option value="system">System theme</option>
+        <option value="light">Light theme</option>
+        <option value="dark">Dark theme</option>
+      </select>
     </aside>
 
     <main class="main">
@@ -40,13 +46,13 @@
     </main>
   </div>
 
-  <div class="toasts" id="toasts"></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
 
-  <dialog id="token-dialog" class="dialog">
+  <dialog id="token-dialog" class="dialog" aria-labelledby="token-title">
     <form method="dialog" id="token-form">
-      <h3>API token required</h3>
+      <h3 id="token-title">API token required</h3>
       <p class="muted">This flowpilot server is protected. Enter the value of <code>FLOWPILOT_API_TOKEN</code>.</p>
-      <input id="token-input" type="password" autocomplete="current-password" placeholder="token" required />
+      <input id="token-input" type="password" autocomplete="current-password" aria-label="API token" placeholder="token" required />
       <div class="dialog-actions"><button class="btn primary" value="ok">Unlock</button></div>
     </form>
   </dialog>
