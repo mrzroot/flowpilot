@@ -134,7 +134,46 @@
       if (!dlg.open) dlg.showModal();
     });
   }
-  const withToken = (url) => (token ? url + (url.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(token) : url);
+  // EventSource cannot send headers, so SSE is read via fetch to keep the token out of URLs.
+  function stream(url) {
+    const ctrl = new AbortController(), handlers = {};
+    const es = {
+      onopen: null, onerror: null,
+      addEventListener(type, fn) { (handlers[type] = handlers[type] || []).push(fn); },
+      close() { ctrl.abort(); },
+    };
+    (async () => {
+      while (!ctrl.signal.aborted) {
+        try {
+          const res = await fetch(url, { headers: token ? { Authorization: "Bearer " + token } : {}, signal: ctrl.signal });
+          if (!res.ok) throw new Error(res.statusText);
+          es.onopen?.();
+          const reader = res.body.getReader(), decoder = new TextDecoder();
+          let buf = "";
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buf += decoder.decode(value, { stream: true });
+            let i;
+            while ((i = buf.indexOf("\n\n")) >= 0) {
+              let type = "message";
+              const data = [];
+              for (const line of buf.slice(0, i).split("\n")) {
+                if (line.startsWith("event:")) type = line.slice(6).trim();
+                else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+              }
+              buf = buf.slice(i + 2);
+              if (data.length) (handlers[type] || []).forEach((fn) => fn({ data: data.join("\n") }));
+            }
+          }
+        } catch (_) { /* reconnect below unless closed */ }
+        if (ctrl.signal.aborted) return;
+        es.onerror?.();
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+    })();
+    return es;
+  }
 
   function toast(msg, kind = "ok") {
     const el = document.createElement("div");
@@ -150,7 +189,7 @@
   function connectEvents() {
     if (events) events.close();
     const live = $("#live"), text = $("#live-text");
-    events = new EventSource(withToken("/api/events"));
+    events = stream("/api/events");
     events.onopen = () => { live.className = "live on"; text.textContent = "Live"; };
     events.onerror = () => { live.className = "live off"; text.textContent = "Reconnecting…"; };
     for (const type of ["run.started", "run.finished", "step.started", "step.finished", "workflow.updated"]) {
@@ -465,7 +504,7 @@
 
     const refresh = async () => { const r = await api(`/api/runs/${id}`); head(r); timeline(r.steps); return r; };
     if (run.status === "running") {
-      const es = new EventSource(withToken(`/api/runs/${id}/stream`));
+      const es = stream(`/api/runs/${id}/stream`);
       $("#console-status").textContent = "● streaming";
       es.addEventListener("log", (e) => addLog(JSON.parse(e.data).log, true));
       es.addEventListener("step.started", () => scheduleRefresh(refresh, 150));

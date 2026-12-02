@@ -276,6 +276,12 @@ def test_api_token_auth(project_dir, registry):
         assert c.get("/api/workflows", headers={"Authorization": "Bearer wrong"}).status_code == 401
         assert c.get("/api/workflows", headers={"Authorization": "Bearer tok"}).status_code == 200
         assert c.get("/api/workflows", headers={"X-Flowpilot-Token": "tok"}).status_code == 200
-        assert c.get("/api/workflows?token=tok").status_code == 200
-        assert c.get("/api/info?token=tok").json()["auth"] is True
+        assert c.get("/api/info", headers={"X-Flowpilot-Token": "tok"}).json()["auth"] is True
         assert c.get("/").status_code == 200  # the dashboard shell itself is static
+
+
+def test_api_token_not_accepted_in_query_string(project_dir, registry):
+    # a token in the URL leaks into access logs, proxies and browser history
+    with make_client(project_dir, registry, api_token="tok") as c:
+        assert c.get("/api/workflows?token=tok").status_code == 401
+        assert c.get("/api/events?token=tok").status_code == 401

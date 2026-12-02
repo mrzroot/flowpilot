@@ -6,6 +6,9 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+- The API token is no longer accepted in a `?token=` query parameter (it leaked into access logs, proxies and browser history). Send it in the `Authorization: Bearer` or `X-Flowpilot-Token` header; the dashboard now reads its live event streams with `fetch` so it can send the header.
+
 ## [0.2.0] - 2026-11-26
 
 ### Added

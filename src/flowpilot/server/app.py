@@ -97,9 +97,8 @@ def create_app(project: Project, *, start_triggers: bool = True) -> FastAPI:
         token = settings.api_token
         if not token:
             return
-        supplied: str | None = request.headers.get("x-flowpilot-token") or request.query_params.get(
-            "token"
-        )
+        # headers only: a ?token= query string would leak into access logs, proxies and history
+        supplied: str | None = request.headers.get("x-flowpilot-token")
         auth = request.headers.get("authorization", "")
         if auth.lower().startswith("bearer "):
             supplied = auth[7:].strip()
