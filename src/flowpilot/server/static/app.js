@@ -223,7 +223,12 @@
     for (const [re, fn, nav] of routes) {
       const m = path.match(re);
       if (m) {
-        document.querySelectorAll(".nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === nav));
+        for (const link of document.querySelectorAll(".nav a")) {
+          const active = link.dataset.route === nav;
+          link.classList.toggle("active", active);
+          if (active) link.setAttribute("aria-current", "page");
+          else link.removeAttribute("aria-current");
+        }
         $("#top-actions").innerHTML = ""; $("#crumbs").innerHTML = "";
         view().innerHTML = '<div class="skeleton"></div>';
         try { await fn(...m.slice(1)); } catch (err) {
@@ -303,11 +308,15 @@
           <td><span class="chip">${icon(TRIGGER_ICON[r.trigger_type] || "zap")}${esc(r.trigger_type)}</span></td>
           <td class="num" title="${esc(time(r.started_at))}">${esc(ago(r.started_at))}</td>
           <td class="num">${esc(dur(r.duration_ms))}</td>
-          <td class="mono muted">${esc(r.id.slice(0, 8))}</td>
+          <td class="mono"><a class="run-link" href="#/runs/${esc(r.id)}" aria-label="Open run ${esc(r.id.slice(0, 8))}">${esc(r.id.slice(0, 8))}</a></td>
         </tr>`).join("")}</tbody></table></div>`;
   }
   function bindRows(root) {
-    root.querySelectorAll("tr[data-href]").forEach((tr) => tr.addEventListener("click", () => { location.hash = tr.dataset.href; }));
+    for (const row of root.querySelectorAll("tr[data-href]")) {
+      row.addEventListener("click", (event) => {
+        if (!event.target.closest("a")) location.hash = row.dataset.href;
+      });
+    }
   }
   function ring(rate) {
     const pct = rate == null ? 0 : rate * 100;
@@ -366,7 +375,7 @@
       const shown = wfs.filter((w) => !filter || (w.name + " " + w.description + " " + w.trigger_type).toLowerCase().includes(filter));
       const grid = shown.map(workflowCard).join("") || `<div class="card empty">${icon("inbox")}<div>No matching workflows.</div></div>`;
       if (!$("#wf-search")) {
-        view().innerHTML = `<div class="section-head" style="margin-top:0"><div class="filters"><input id="wf-search" type="search" placeholder="Search workflows…" /></div><span class="muted small" id="wf-count"></span></div><div class="wf-grid" id="wf-grid"></div>`;
+        view().innerHTML = `<div class="section-head" style="margin-top:0"><div class="filters"><input id="wf-search" type="search" aria-label="Search workflows" placeholder="Search workflows…" /></div><span class="muted small" id="wf-count"></span></div><div class="wf-grid" id="wf-grid"></div>`;
         $("#wf-search").addEventListener("input", (e) => { filter = e.target.value.toLowerCase(); render(); });
       }
       $("#wf-grid").innerHTML = grid;
@@ -426,8 +435,8 @@
     view().innerHTML = `
       <div class="section-head" style="margin-top:0">
         <div class="filters">
-          <select id="f-wf"><option value="">All workflows</option>${wfs.map((w) => `<option ${w.name === wf ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
-          <select id="f-status"><option value="">Any status</option>${["success", "failed", "running", "cancelled"].map((s) => `<option ${s === status ? "selected" : ""}>${s}</option>`).join("")}</select>
+          <select id="f-wf" aria-label="Filter by workflow"><option value="">All workflows</option>${wfs.map((w) => `<option ${w.name === wf ? "selected" : ""}>${esc(w.name)}</option>`).join("")}</select>
+          <select id="f-status" aria-label="Filter by run status"><option value="">Any status</option>${["success", "failed", "running", "cancelled"].map((s) => `<option ${s === status ? "selected" : ""}>${s}</option>`).join("")}</select>
         </div><span class="muted small" id="runs-total"></span>
       </div>
       <div class="card" id="runs-card"></div>`;
