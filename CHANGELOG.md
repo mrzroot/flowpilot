@@ -6,8 +6,16 @@ project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-04
+
 ### Security
-- The API token is no longer accepted in a `?token=` query parameter (it leaked into access logs, proxies and browser history). Send it in the `Authorization: Bearer` or `X-Flowpilot-Token` header; the dashboard now reads its live event streams with `fetch` so it can send the header.
+- **Client migration:** API tokens must be sent in the `Authorization: Bearer` or `X-Flowpilot-Token` header. Tokens in `?token=` are no longer accepted because URLs can appear in logs and browser history. The bundled dashboard includes the header on live event requests automatically.
+
+### Fixed
+- Cancel pending dashboard redraws when moving between pages so starting a workflow does not send the user back from the run console.
+
+### Improved
+- Improved dashboard navigation, responsive layouts and keyboard accessibility, and clarified the configuration checks in `flowpilot doctor`.
 
 ## [0.2.0] - 2026-11-26
 
@@ -54,5 +62,8 @@ First public release.
 - SQLite persistence (WAL) with automatic history pruning and crash recovery.
 - Example workflows, Dockerfile, docker-compose, CI on Python 3.10–3.12.
 
-[Unreleased]: https://github.com/mrzroot/flowpilot/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/mrzroot/flowpilot/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/mrzroot/flowpilot/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/mrzroot/flowpilot/compare/v0.1.1...v0.2.0
+[0.1.1]: https://github.com/mrzroot/flowpilot/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/mrzroot/flowpilot/releases/tag/v0.1.0

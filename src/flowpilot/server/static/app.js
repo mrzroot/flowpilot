@@ -216,6 +216,8 @@
     [/^\/steps\/?$/, stepsPage, "steps"],
   ];
   async function route() {
+    // Do not let a queued redraw from the previous route overwrite the new view.
+    clearTimeout(refreshTimer);
     cleanup.forEach((fn) => fn()); cleanup = [];
     listeners.clear();
     const hash = decodeURIComponent(location.hash.replace(/^#/, "")) || "/";
