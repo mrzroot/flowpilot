@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="flowpilot: self-hosted, code-first workflow automation" width="100%">
+<a href="https://mrzroot.github.io/flowpilot/"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/assets/mrz-banner-dark.svg"><img src=".github/assets/mrz-banner-light.svg" alt="flowpilot: self-hosted, code-first workflow automation" width="100%"></picture></a>
 
 # flowpilot
 
