@@ -60,7 +60,7 @@ dependencies = [
 [project.optional-dependencies]
 socks = ["httpx[socks]>=0.26"]
 dev = [
-  "mypy>=1.8",
+  "mypy>=2.5.0",
   "pytest>=8.0",
   "pytest-asyncio>=1.5.0",
   "pytest-cov>=7.1.0",
